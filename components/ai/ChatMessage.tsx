@@ -3,7 +3,7 @@
 import { Leaf, Volume2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { TextToSpeechService } from '@/lib/services/voiceService';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 interface ChatMessageProps {
   role: 'user' | 'assistant';
@@ -21,7 +21,18 @@ export function ChatMessage({
   timestamp,
 }: ChatMessageProps) {
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [formattedTime, setFormattedTime] = useState<string>('');
   const ttsService = new TextToSpeechService();
+
+  useEffect(() => {
+    if (timestamp) {
+      const formatted = new Date(timestamp).toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+      setFormattedTime(formatted);
+    }
+  }, [timestamp]);
 
   const handleSpeak = () => {
     if (isSpeaking) {
@@ -74,12 +85,9 @@ export function ChatMessage({
               />
             </Button>
 
-            {timestamp && (
+            {formattedTime && (
               <span className="text-xs text-muted-foreground">
-                {new Date(timestamp).toLocaleTimeString([], {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}
+                {formattedTime}
               </span>
             )}
           </div>
