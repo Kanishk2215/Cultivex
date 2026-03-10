@@ -19,12 +19,13 @@ interface ChatInterfaceProps {
 }
 
 export function ChatInterface({ language = 'en' }: ChatInterfaceProps) {
+  const [isHydrated, setIsHydrated] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'assistant',
       content:
         'Welcome to the AI Farming Assistant! I can help you with crop recommendations, disease detection, market prices, fertilizer advice, and more. What would you like to know?',
-      timestamp: new Date(),
+      timestamp: new Date('2024-01-01T00:00:00Z'), // Fixed timestamp for hydration
     },
   ]);
 
@@ -37,8 +38,15 @@ export function ChatInterface({ language = 'en' }: ChatInterfaceProps) {
   };
 
   useEffect(() => {
+    setIsHydrated(true);
     scrollToBottom();
-  }, [messages]);
+  }, []);
+
+  useEffect(() => {
+    if (isHydrated) {
+      scrollToBottom();
+    }
+  }, [messages, isHydrated]);
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,7 +57,7 @@ export function ChatInterface({ language = 'en' }: ChatInterfaceProps) {
     const userMessage: Message = {
       role: 'user',
       content: input,
-      timestamp: new Date(),
+      timestamp: new Date(), // Client-side only, safe in event handler
     };
 
     setMessages((prev) => [...prev, userMessage]);
@@ -78,7 +86,7 @@ export function ChatInterface({ language = 'en' }: ChatInterfaceProps) {
       const assistantMessage: Message = {
         role: 'assistant',
         content: data.assistantMessage.content,
-        timestamp: new Date(),
+        timestamp: new Date(), // Client-side only, safe in event handler
       };
 
       setMessages((prev) => [...prev, assistantMessage]);
@@ -88,7 +96,7 @@ export function ChatInterface({ language = 'en' }: ChatInterfaceProps) {
         role: 'assistant',
         content:
           'Sorry, I encountered an error. Please try again later or check your internet connection.',
-        timestamp: new Date(),
+        timestamp: new Date(), // Client-side only, safe in event handler
       };
       setMessages((prev) => [...prev, errorMessage]);
     } finally {
